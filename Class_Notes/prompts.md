@@ -23,8 +23,6 @@ In AI models, there are several terms/types of giving instructions (prompting st
 ```
 [code: COT](../Prompting/03_cot.js)  
 [code: Using openrouter SDK openAI compatibility](../Prompting/COT_openrouter.js)
-<<<<<<< HEAD
-=======
 
 >**4. Chain of Thought (With tools)**
 Here we are providing a tools(any fuctions that is designed for a specific functionality) to the model, using them, our model can actually use the provided tools for the result
@@ -37,4 +35,3 @@ Here we are providing a tools(any fuctions that is designed for a specific funct
 - Now, in the final step, whenever there is the tool reques, we can simply call the tools which we have defined in our codebase
 ```
 [code: COT_Tools](../Prompting/04_cot_tool.js)
->>>>>>> b7529a2 (COT with tools)
