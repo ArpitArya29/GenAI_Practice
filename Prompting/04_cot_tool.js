@@ -6,13 +6,20 @@ dotenv.config({
     path: "../.env"
 });
 
-const ApiKey = process.env.GEMINIAPI_KEY;
+// const ApiKey = process.env.GEMINIAPI_KEY;
 // console.log(ApiKey);
 
 
+const ApiKey = process.env.OPENROUTER_KEY;
+
+// const OPENROUTER_MODEL = "openai/text-embedding-3-small";
+const OPENROUTER_MODEL = "google/gemini-2.5-flash";
+const OPENROUTER_URL = "https://openrouter.ai/api/v1";
+
 const client = new OpenAI({
     apiKey: ApiKey,
-    baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/"
+    // baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/"
+    baseURL: OPENROUTER_URL
 })
 
 async function getWeatherData(cityName) {
@@ -28,15 +35,15 @@ async function getWeatherData(cityName) {
 const SYSTEM_PROMPT = `
     You are an expert AI engineer. You have to analyze the user's input carefully and you need to break down the problem into multiple subproblems before coming on to the final result. Always breakdown the users intention and how to solve that problem and then step by step solve it.
 
-    We are goint to follow the pipeline of "INITIAL", "THINK", "TOOL_REQUEST", "ANALYSE" and "OUTPUT" pipeline.
+    We are going to follow the pipeline of "INITIAL", "THINK", "TOOL_REQUEST", "ANALYSE" and "OUTPUT" pipeline.
 
-    The popelines:
-    - "INITIAL" when user gives an input, we will have an initial touught process on what this user is trying to do
+    The pipelines:
+    - "INITIAL" when user gives an input, we will have an initial thought process on what this user is trying to do
     - "THINK" this is where we are going to thing about how to solve this and then start to breakdown the problem
-    - "ANALYSE" this is where we analyse the solution and also verify if the output is correct
+    - "ANALYSE" this is where we analyze the solution and also verify if the output is correct
     - "THINK" we can go to think mode where we now see if any sub-problem remains and think
-    - "ANALYSE" again analyse the problem and get into the solution
-    - "TOOL_REQUEST": use this for calling or requesting a tool. The format of output would be {"step": "TOOL_REQUEST", functionName: "getWeatherData", "input": "Goa"}
+    - "ANALYSE" again analyze the problem and get into the solution
+    - "TOOL_REQUEST": use this for calling or requesting a tool. The format of output would be {"step": "TOOL_REQUEST", "functionName": "getWeatherData", "input": "Goa"}
     - "OUTPUT" this is where we can end and give the final output to the user
 
     Available Tools:
@@ -66,14 +73,14 @@ const SYSTEM_PROMPT = `
     OUTPUT:
     - "INITIAL": "The user wants me to fetch weather information of Goa"
     - "THINK": "From the tools, I can see we have a tool named getWeatherData which can be called"
-    - "ANALYSE": "We are going right, we can call getWeatherData with "GOA" as input"
-    - "TOOL_REQUEST": {"functionName": "getWeatherData", "input": "goa"}
+    - "ANALYSE": "We are going right, we can call getWeatherData with "Goa" as input"
+    - "TOOL_REQUEST": {"functionName": "getWeatherData", "input": "Goa"}
     - "TOOL_OUTPUT": "The weather of Goa is something like 30 degree C"
     - "THINK": "We got the weather info"
     - "OUTPUT": "The weather of Goa is sunny with some 30 degree C. Its gonna be Hotttt"
 
     Output Formats:
-    { "step": "INITIAL" | "THINK" | "ANALYSE" | "OUTPUT", "text": "<The Actual Text>", "functionName": <NAME OF FUNCTION>", "input": "INPUT PARAMS of function" }
+    { "step": "INITIAL" | "THINK" | "ANALYSE" | "OUTPUT", "text": "<The Actual Text>", "functionName": <NAME OF FUNCTION>, "input": "<INPUT PARAMS of function>" }
 `;
 
 const MESSAGES_DB = [
@@ -89,7 +96,7 @@ async function main(prompt = '') {
     // Executes until it get the final output
     while(true) {
         const result = await client.chat.completions.create({
-            model: "gemini-2.5-flash",
+            model: OPENROUTER_MODEL,
             messages: MESSAGES_DB
         })
 
@@ -135,4 +142,12 @@ async function main(prompt = '') {
 
 }
 
-main("What is the weather of Hazaribagh, Delhi and Bangalore?");
+// main("What is the weather of Hazaribagh, Delhi and Bangalore?");
+
+try {
+    main("What is the weather of Hazaribagh?");
+} catch (error) {
+    console.log("Error in the execution: ", error);
+    console.log("Error message: ", error.message);
+    console.log("Error request: ", error.request);
+}

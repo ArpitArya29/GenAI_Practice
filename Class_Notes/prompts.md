@@ -23,3 +23,18 @@ In AI models, there are several terms/types of giving instructions (prompting st
 ```
 [code: COT](../Prompting/03_cot.js)  
 [code: Using openrouter SDK openAI compatibility](../Prompting/COT_openrouter.js)
+<<<<<<< HEAD
+=======
+
+>**4. Chain of Thought (With tools)**
+Here we are providing a tools(any fuctions that is designed for a specific functionality) to the model, using them, our model can actually use the provided tools for the result
+- Like a functionality that makes any functional API call
+```
+## Pipeline
+- We tell the agents in the system prompt, that we have a process pipeline named TOOL_REQUEST, where the agents can request the tools that could be suitable
+- Also, we will provide the agents the available tools options, with their functionality and signatures, which ensures the agent that which tool could be used whenever required
+- For requesting the tool, we asks for the agent to provide the tool_name as an output (TOOL_REQUEST) along with the inputs such that we can call the tool from the loop(where the agents actually called)
+- Now, in the final step, whenever there is the tool reques, we can simply call the tools which we have defined in our codebase
+```
+[code: COT_Tools](../Prompting/04_cot_tool.js)
+>>>>>>> b7529a2 (COT with tools)
