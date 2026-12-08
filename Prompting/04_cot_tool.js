@@ -1,6 +1,7 @@
 import { OpenAI } from "openai"
 import  dotenv from "dotenv"
 import axios from 'axios'
+import { exec } from 'child_process'
 
 dotenv.config({
     path: "../.env"
@@ -13,8 +14,10 @@ dotenv.config({
 const ApiKey = process.env.OPENROUTER_KEY;
 
 // const OPENROUTER_MODEL = "openai/text-embedding-3-small";
-const OPENROUTER_MODEL = "google/gemini-2.5-flash";
+const OPENROUTER_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1";
+
+const GEMINIROUTER_MODEL = "google/gemini-2.5-flash";
 
 const client = new OpenAI({
     apiKey: ApiKey,
@@ -29,6 +32,15 @@ async function getWeatherData(cityName) {
     return JSON.stringify({
         cityName,
         weatherInfo: response.data
+    })
+}
+
+function execCommandOnCli(command) {
+    return new Promise((res, rej) => {
+        exec(command, (err, output) => {
+            if(err) res("Failed to execute the command: " + err.message);
+            else res(output.trim()); // Trim the output to remove any extra whitespace
+        })
     })
 }
 
@@ -48,6 +60,7 @@ const SYSTEM_PROMPT = `
 
     Available Tools:
     - "getWeatherData": getWeatherData(cityName: string): Returns the realtime weather information of city
+    - "execCommandOnCli": execCommandOnCli(command: string): Executes a command on the CLI and returns the output
 
     Rules:
     - Always output one step at a time and wait for other step before proceeding
@@ -97,6 +110,7 @@ async function main(prompt = '') {
     while(true) {
         const result = await client.chat.completions.create({
             model: OPENROUTER_MODEL,
+            // model: GEMINIROUTER_MODEL,
             messages: MESSAGES_DB
         })
 
@@ -116,6 +130,20 @@ async function main(prompt = '') {
             const { functionName, input } = parsedRes;
 
             switch(functionName) {
+                case 'execCommandOnCli': {
+                    const toolRes = await execCommandOnCli(input);
+                    console.log(`⛏️=>(${functionName}): ${input} ${toolRes}`);
+                    
+                    MESSAGES_DB.push({
+                        role: 'user',
+                        content: JSON.stringify({
+                            step: 'TOOL_OUTPUT',
+                            output: toolRes
+                        })  
+                    })
+                    continue;
+                }
+                break;
                 case 'getWeatherData': 
                     {
                         const toolRes = await getWeatherData(input);
@@ -130,7 +158,7 @@ async function main(prompt = '') {
                         })
                         continue;
                     }
-                    break;
+                break;
             }
         }
 
@@ -145,9 +173,7 @@ async function main(prompt = '') {
 // main("What is the weather of Hazaribagh, Delhi and Bangalore?");
 
 try {
-    main("What is the weather of Hazaribagh?");
+    main("What is the weather of Hazaribagh and give the result in the file named weatherResult.txt as <CityName>: <WeatherInfo>");
 } catch (error) {
     console.log("Error in the execution: ", error);
-    console.log("Error message: ", error.message);
-    console.log("Error request: ", error.request);
 }
