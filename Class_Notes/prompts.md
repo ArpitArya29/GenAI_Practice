@@ -35,3 +35,11 @@ Here we are providing a tools(any fuctions that is designed for a specific funct
 - Now, in the final step, whenever there is the tool reques, we can simply call the tools which we have defined in our codebase
 ```
 [code: COT_Tools](../Prompting/04_cot_tool.js)
+
+```
+- Loop Engineering
+This is the practice of designing an AI agents control system through repeated cycles of acting, observing results, and deciding what to do next until a desired goal is met
+
+- Harness Engineering
+In simple terms, Harness Engineering is the combination of prompting, loop and tools used for the AI agents such that it can decide the workflow and can use the provided tools to accomplish the task
+```
