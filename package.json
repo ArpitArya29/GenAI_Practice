@@ -10,6 +10,7 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@google/genai": "^3.9.0",
     "@langchain/community": "^1.1.29",
     "@langchain/core": "^1.2.2",
