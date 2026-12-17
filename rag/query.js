@@ -25,7 +25,7 @@ const client = new OpenAI({
 
 
 async function query(userQuery) {
-    // convert user query to vector embeddings
+    // Initialize the embedding model that convert user query to vector embeddings
     const embeddings = new OpenAIEmbeddings({
         apiKey: OPENROUTER_API_KEY,
         model: OPENROUTER_MODEL,
@@ -35,6 +35,7 @@ async function query(userQuery) {
         }
     })
 
+    // Initialize the vectorStore and pass the embedding model which is to be used to create the embeddings
     const vectorStore = await QdrantVectorStore.fromExistingCollection(
         embeddings,
         {
@@ -44,13 +45,14 @@ async function query(userQuery) {
     )
 
     
-    // search the vectors in the qdrant
-    // get similar vectors and chunks
-    const vectorRetriever = vectorStore.asRetriever({ k: 5});
+    // Initialize the vectorStore as its retreiver search the vectors in the qdrant and gets similar vectors and chunks
+    const vectorRetriever = vectorStore.asRetriever({ k: 5 });
 
     const results = await vectorRetriever.invoke(userQuery);
+    // Whenever vectorRetreiver invokes with the userQuery, it used the embedding model to get the vector embedding, checks its similar vectors in the vectorStore and returns the result
 
-    // feed those chunks to llm model
+
+    // Now, feed those chunks to llm model - the generalized llm request with the context and the userQuery with the SYSTEM_PROMOT and gets the result from the llm
     const SYSTEM_PROMPT = `
         You are an expert in answering user query based on the provided context about document.
         Do not answer anything beyond what is not provided and always response in short paragraph of not more than 100 words and tell on which page number the content is available
@@ -62,6 +64,7 @@ async function query(userQuery) {
         })).join('\n\n')}
     `;
     
+    // Executing the llm model with the context(SYSTEM_PROMPT) and the user query
     const llmResult = await client.chat.completions.create({
         model: "gemini-2.5-flash",
         messages: [
